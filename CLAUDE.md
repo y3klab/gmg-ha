@@ -74,9 +74,9 @@ firmware string lives on the device (``sw_version``), not in an entity.
   emitting device are in the private notes.
 - **Server Mode is the first suspect when a grill isn't found, but not proof.** On original
   controllers with the legacy Green Mountain Grills app it makes the grill silent on the LAN -
-  reachable, but no UDP reply. On Prime 2.0 controllers in the GMG Prime app it is unsettled:
-  one report needed WiFi Mode with a firmware change at the same time, another reports it
-  works in Server Mode. The GMG Prime app offers only Server Mode or Bluetooth, so WiFi Mode
+  reachable, but no UDP reply. Prime 2.0 controllers in the GMG Prime app work in Server Mode,
+  per an owner report (Trek Prime 2); another report needed WiFi Mode, but with a firmware
+  change at the same time. The GMG Prime app offers only Server Mode or Bluetooth, so WiFi Mode
   means the older Green Mountain Grills app. GMG documents that a grill losing the server
   falls back to WiFi Mode itself, so the app saying Server Mode is not proof of the grill's
   state. Our own 1-per-3.7h grill fault also looks like silence, so a single timeout is not
