@@ -14,8 +14,10 @@ is the Home Assistant integration.
 
 - **Full climate control from Home Assistant.** The pit and both probes are climate
   entities - set the pit temperature and probe done-targets from any dashboard or
-  automation. Every change is read back and verified, so the dial only ever shows a
-  target the grill actually accepted.
+  automation. An automation sees an error when a target is refused because the grill is
+  off (or, for the pit, not yet up to about 150 °F), when a command fails, when the grill
+  does not respond to the status read after a change, or when that read shows a probe
+  target was not accepted. Pit temperature and power changes are not compared.
 - **The whole cook, on the record.** Temperatures, fire state, ignition progress,
   warnings, and power state land in the recorder every
   10 seconds while the grill is on - every cook becomes a chart in your Home Assistant
@@ -38,8 +40,9 @@ is the Home Assistant integration.
   per cycle.
 - **Strict parsing:** a status reply parses whole or not at all. A healthy reply is
   52 bytes; anything shorter is retried, never parsed - so no field is ever invented.
-- **Read-back verification:** every change is read back from the grill and compared -
-  the dial never shows a number the grill didn't actually accept.
+- **Read-back verification:** the grill's status is read again after every change, and a
+  probe target is compared with what the grill reports. Pit temperature and power changes
+  are not compared.
 - **Adaptive polling:** about every 10 seconds while the grill is on, every 60 while
   it's off - responsive during a cook, quiet overnight.
 - **No sentinel values:** an unplugged probe reads `unknown`, not 607 °F - the

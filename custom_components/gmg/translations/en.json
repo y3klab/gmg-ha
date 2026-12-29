@@ -15,5 +15,25 @@
     "error": {
       "no_devices_found": "No Green Mountain Grill answered. Check that the grill is in WiFi Mode, not Server Mode (set in the GMG app), that it is powered on, and that it is on the same subnet as Home Assistant - or enter its IP address."
     }
+  },
+  "exceptions": {
+    "grill_off_setpoint": {
+      "message": "Not setting the grill to {wanted} °F: the grill is off. Turn it on first."
+    },
+    "grill_not_hot": {
+      "message": "Not setting the grill to {wanted} °F: it is at {reading} °F and must reach {floor} °F before it accepts a new setpoint."
+    },
+    "grill_off_probe": {
+      "message": "Not setting probe {probe} to {wanted} °F: the grill is off, and it discards probe targets while off. Turn it on first."
+    },
+    "probe_target_not_accepted": {
+      "message": "Probe {probe} target {wanted} °F was not accepted: the grill still reports {accepted}."
+    },
+    "command_failed": {
+      "message": "The grill command {command} failed: {error}"
+    },
+    "change_not_confirmed": {
+      "message": "The grill did not respond, so the change could not be confirmed."
+    }
   }
 }

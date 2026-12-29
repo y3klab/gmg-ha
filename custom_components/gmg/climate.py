@@ -19,6 +19,7 @@ from homeassistant.components.climate import (
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
@@ -35,15 +36,12 @@ STEP_PROBE = 1
 # The grill refuses setpoint changes until it is up to temperature; its manual
 # puts that at 150 F. A few degrees of slack avoids fighting sensor jitter.
 SETPOINT_FLOOR_F = 145
+SETPOINT_FLOOR_STATED_F = 150
 
 # powerState byte: 0 off, 1 on, 2 fan-only.
 _POWER_OFF = 0
 _POWER_ON = 1
 _POWER_FAN = 2
-
-# Returned by the setpoint pre-check when nothing needs sending and nothing is
-# wrong - distinct from a refusal, which is worth logging.
-_ALREADY_SET = "already the target"
 
 
 async def async_setup_platform(hass, config, async_add_entities, discovery_info=None):
@@ -76,19 +74,32 @@ class _GmgClimateBase(GmgEntity, ClimateEntity):
     _attr_temperature_unit = UnitOfTemperature.FAHRENHEIT
     _enable_turn_on_off_backwards_compatibility = False
 
-    async def _push(self, func, *args) -> bool:
+    async def _push(self, func, *args) -> None:
         """Run a blocking grill call off the event loop, then refresh.
 
-        Returns False if the call raised, so callers can skip the refresh and
-        any read-back check that would only report the same failure twice.
+        A call that raises becomes a ``HomeAssistantError``, so the action
+        fails visibly - in the UI and to an automation - instead of looking
+        like it worked. So does a failed refresh: the library does not raise
+        when the grill never answers, so the status read that follows is what
+        shows the grill was there at all.
         """
         try:
             await self.hass.async_add_executor_job(func, *args)
-        except Exception:  # noqa: BLE001 - surface whatever the grill throws
-            _LOGGER.exception("Grill rejected %s%r", func.__name__, args)
-            return False
-        await self.coordinator.async_request_refresh()
-        return True
+        except Exception as err:  # noqa: BLE001 - surface whatever the grill throws
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="command_failed",
+                translation_placeholders={
+                    "command": func.__name__,
+                    "error": str(err) or type(err).__name__,
+                },
+            ) from err
+        await self.coordinator.async_refresh()
+        if not self.coordinator.last_update_success:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="change_not_confirmed",
+            )
 
 
 class GmgGrill(_GmgClimateBase):
@@ -138,33 +149,39 @@ class GmgGrill(_GmgClimateBase):
 
     # --- changing it -------------------------------------------------------
 
-    def _refusal_reason(self, wanted: float) -> str | None:
-        """Why the grill would not take this setpoint, or None if it would.
+    def _check_setpoint(self, wanted: float) -> None:
+        """Raise ``ServiceValidationError`` if the grill would not take this.
 
         Checked before sending rather than after, because the grill
         acknowledges nothing - on the wire a refused write looks exactly like
         an accepted one.
         """
-        if wanted == self._status.get("grill_set_temp"):
-            return _ALREADY_SET
         if self._power == _POWER_OFF:
-            return "the grill is off"
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="grill_off_setpoint",
+                translation_placeholders={"wanted": str(int(wanted))},
+            )
         reading = self._status.get("temp", 0)
         if reading < SETPOINT_FLOOR_F:
-            return f"it is only at {reading} F and must reach 150 F first"
-        return None
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="grill_not_hot",
+                translation_placeholders={
+                    "wanted": str(int(wanted)),
+                    "reading": str(reading),
+                    "floor": str(SETPOINT_FLOOR_STATED_F),
+                },
+            )
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
         wanted = kwargs.get(ATTR_TEMPERATURE)
-        if wanted is None:
+        # Asking for the setpoint the grill already has is not an error -
+        # there is simply nothing to send.
+        if wanted is None or wanted == self._status.get("grill_set_temp"):
             return
 
-        reason = self._refusal_reason(wanted)
-        if reason is not None:
-            if reason is not _ALREADY_SET:
-                _LOGGER.warning("Not setting grill to %s F: %s", wanted, reason)
-            return
-
+        self._check_setpoint(wanted)
         await self._push(self._grill.set_temp, int(wanted))
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
@@ -266,23 +283,27 @@ class GmgGrillProbe(_GmgClimateBase):
             return
 
         if self._power == _POWER_OFF:
-            _LOGGER.warning(
-                "Grill is off - probe %d target %s not sent, it would be discarded",
-                self._number,
-                wanted,
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="grill_off_probe",
+                translation_placeholders={
+                    "probe": str(self._number),
+                    "wanted": str(int(wanted)),
+                },
             )
-            return
 
-        if not await self._push(self._grill.set_temp_probe, int(wanted), self._number):
-            return
+        await self._push(self._grill.set_temp_probe, int(wanted), self._number)
 
         # The grill acknowledges nothing, so the read-back is the only
         # acknowledgement available.
         accepted = self._status.get(self._target_key)
         if accepted != int(wanted):
-            _LOGGER.warning(
-                "Probe %d target %d was not accepted - grill still reports %s",
-                self._number,
-                int(wanted),
-                accepted,
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="probe_target_not_accepted",
+                translation_placeholders={
+                    "probe": str(self._number),
+                    "wanted": str(int(wanted)),
+                    "accepted": "nothing" if accepted is None else str(accepted),
+                },
             )
