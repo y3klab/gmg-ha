@@ -1,6 +1,6 @@
 """Constants for the Green Mountain Grill integration."""
 DOMAIN = "gmg"
-PLATFORMS = ["climate", "sensor", "binary_sensor"]
+PLATFORMS = ["climate", "sensor", "binary_sensor", "event"]
 
 # Raw warnState (status bytes 24..27) values with an observed meaning. Low
 # pellet is 0x80: tripping the hopper sensor on a lit grill set byte 24 to

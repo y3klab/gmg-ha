@@ -17,12 +17,13 @@ custom_components/gmg/
   coordinator.py    DataUpdateCoordinator, adaptive poll interval
   climate.py        grill + 2 probes
   sensor.py         10 sensors     binary_sensor.py  2 probe-connectivity + low pellet + profile
+  event.py          profile finished event
   diagnostics.py    diagnostics download, host redacted
   config_flow.py    UI setup, YAML import
   const.py  manifest.json  strings.json  translations/  brand/
 ```
 
-17 entities for a two-probe grill: 3 climate, 10 sensor, 4 binary_sensor. The
+18 entities for a two-probe grill: 3 climate, 10 sensor, 4 binary_sensor, 1 event. The
 firmware string lives on the device (``sw_version``), not in an entity.
 
 ## Conventions
