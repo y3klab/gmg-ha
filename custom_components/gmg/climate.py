@@ -75,31 +75,8 @@ class _GmgClimateBase(GmgEntity, ClimateEntity):
     _enable_turn_on_off_backwards_compatibility = False
 
     async def _push(self, func, *args) -> None:
-        """Run a blocking grill call off the event loop, then refresh.
-
-        A call that raises becomes a ``HomeAssistantError``, so the action
-        fails visibly - in the UI and to an automation - instead of looking
-        like it worked. So does a failed refresh: the library does not raise
-        when the grill never answers, so the status read that follows is what
-        shows the grill was there at all.
-        """
-        try:
-            await self.hass.async_add_executor_job(func, *args)
-        except Exception as err:  # noqa: BLE001 - surface whatever the grill throws
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="command_failed",
-                translation_placeholders={
-                    "command": func.__name__,
-                    "error": str(err) or type(err).__name__,
-                },
-            ) from err
-        await self.coordinator.async_refresh()
-        if not self.coordinator.last_update_success:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="change_not_confirmed",
-            )
+        """Send a command through the coordinator; raises if it fails."""
+        await self.coordinator.async_send_command(func, *args)
 
 
 class GmgGrill(_GmgClimateBase):

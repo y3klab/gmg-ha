@@ -1,0 +1,63 @@
+start_profile:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: gmg
+    steps:
+      required: true
+      example: >-
+        [{"grill_temp": 225, "minutes": 180}, {"grill_temp": 250, "food_temp": 203}]
+      selector:
+        object:
+          multiple: true
+          label_field: grill_temp
+          translation_key: profile_step
+          fields:
+            grill_temp:
+              required: true
+              selector:
+                number:
+                  min: 150
+                  max: 500
+                  step: 5
+                  unit_of_measurement: "°F"
+                  mode: box
+            minutes:
+              selector:
+                number:
+                  min: 0
+                  max: 1499
+                  unit_of_measurement: min
+                  mode: box
+            food_temp:
+              selector:
+                number:
+                  min: 100
+                  max: 250
+                  unit_of_measurement: "°F"
+                  mode: box
+    end_mode:
+      default: keep_warm
+      selector:
+        select:
+          translation_key: end_mode
+          options:
+            - keep_warm
+            - turn_off
+    profile_id:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 99
+          mode: box
+
+stop_profile:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: gmg

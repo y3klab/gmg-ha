@@ -47,6 +47,67 @@
     },
     "change_not_confirmed": {
       "message": "The grill did not respond, so the change could not be confirmed."
+    },
+    "not_a_grill": {
+      "message": "Device {device_id} is not a Green Mountain Grill."
+    },
+    "grill_not_loaded": {
+      "message": "{device} is not set up right now, so it cannot take the action. Check that the grill is on the network and its integration entry has loaded."
+    },
+    "profile_invalid": {
+      "message": "The cook profile was not sent: {error}"
+    },
+    "profile_change_not_accepted": {
+      "message": "The grill answered, but its status does not show that {command} took effect. Check the grill before trying again."
+    }
+  },
+  "services": {
+    "start_profile": {
+      "name": "Start cook profile",
+      "description": "Sends a cook profile to the grill and starts it. The grill must already be on.",
+      "fields": {
+        "device_id": {
+          "name": "Grill",
+          "description": "The grill to send the action to."
+        },
+        "steps": {
+          "name": "Steps",
+          "description": "1 to 6 steps, run in order. Each holds a grill temperature, and ends after a number of minutes or when the food reaches a temperature, never both."
+        },
+        "end_mode": {
+          "name": "When it ends",
+          "description": "What the grill does after the last step."
+        },
+        "profile_id": {
+          "name": "Profile number",
+          "description": "The number the grill reports the running profile under, 0 to 99."
+        }
+      }
+    },
+    "stop_profile": {
+      "name": "Stop cook profile",
+      "description": "Stops the cook profile the grill is running. The grill stays lit.",
+      "fields": {
+        "device_id": {
+          "name": "Grill",
+          "description": "The grill to send the action to."
+        }
+      }
+    }
+  },
+  "selector": {
+    "profile_step": {
+      "fields": {
+        "grill_temp": "Grill temperature",
+        "minutes": "Minutes",
+        "food_temp": "Food temperature"
+      }
+    },
+    "end_mode": {
+      "options": {
+        "keep_warm": "Keep warm",
+        "turn_off": "Turn off"
+      }
     }
   }
 }
