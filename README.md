@@ -46,8 +46,8 @@ is the Home Assistant integration.
   52 bytes; one too short to hold the fields read from it is retried, never parsed -
   so no field is ever invented.
 - **Read-back verification:** the grill's status is read again after every change, and a
-  probe target is compared with what the grill reports. Pit temperature and power changes
-  are not compared.
+  probe target or a cook profile start or stop is compared with what the grill reports.
+  Pit temperature and power changes are not compared.
 - **Adaptive polling:** about every 10 seconds while the grill is on, every 60 while
   it's off - responsive during a cook, quiet overnight.
 - **No sentinel values:** an unplugged probe reads `unknown`, not 607 °F - the
