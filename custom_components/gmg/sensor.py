@@ -9,6 +9,9 @@ The warning sensor names only codes observed on a real grill (see
 ``WARN_LOW_PELLET`` in const.py). Any other code is Home Assistant's unknown
 state rather than a guessed label, and the raw value is published alongside
 it so an owner can report exactly what the grill sent.
+
+Two more sensors follow a cook profile: the step it is on and that step's
+countdown. Whether one is running at all is a binary sensor.
 """
 from __future__ import annotations
 
@@ -19,7 +22,12 @@ from homeassistant.components.sensor import (
     SensorEntity,
     SensorStateClass,
 )
-from homeassistant.const import EntityCategory, PERCENTAGE, UnitOfTemperature
+from homeassistant.const import (
+    EntityCategory,
+    PERCENTAGE,
+    UnitOfTemperature,
+    UnitOfTime,
+)
 
 from .entity import GmgEntity
 from .const import DOMAIN, WARN_LOW_PELLET, WARN_NONE
@@ -51,6 +59,8 @@ def _build_entities(coordinator):
         GmgEnumSensor(coordinator, "Power State", "power_state",
                       "powerState", POWER_STATE, "mdi:power"),
         GmgFirePercentSensor(coordinator),
+        GmgProfileStepSensor(coordinator),
+        GmgStepTimeRemainingSensor(coordinator),
     ]
 
 
@@ -143,6 +153,49 @@ class GmgFirePercentSensor(_GmgSensorBase):
     @property
     def native_value(self):
         return self._state.get("fireStatePercentage")
+
+
+class GmgProfileStepSensor(_GmgSensorBase):
+    """The cook profile step the grill is on, counting from 1.
+
+    The grill counts from 0 and also reads 0 when no profile runs, so the
+    value is None unless one is running. It is None on Prime firmware too,
+    where the library does not read the step.
+    """
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(
+            coordinator, "Profile Step", "profile_step", "mdi:format-list-numbered"
+        )
+
+    @property
+    def native_value(self):
+        step = self._state.get("profileStep")
+        if step is None or not self._state.get("profileActive"):
+            return None
+        return step + 1
+
+
+class GmgStepTimeRemainingSensor(_GmgSensorBase):
+    """Time left on the current profile step - not on the whole profile.
+
+    None when there is no countdown: no profile is running, or the grill has
+    not yet reached the step's temperature, which is what starts the timer.
+    """
+
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_native_unit_of_measurement = UnitOfTime.SECONDS
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(
+            coordinator, "Step Time Remaining", "step_time_remaining",
+            "mdi:timer-sand",
+        )
+
+    @property
+    def native_value(self):
+        return self._state.get("stepTimeRemaining")
 
 
 class GmgTempSensor(_GmgSensorBase):

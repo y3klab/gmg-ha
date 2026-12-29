@@ -27,6 +27,8 @@ is the Home Assistant integration.
 - **Watch ignition happen.** The fire state progress sensor tracks the grill
   establishing its fire in real time - the whole sequence is documented in
   [The 0-1-2-3 startup cycle](docs/startup-cycle.md).
+- **Follow a cook profile.** See whether a GMG app profile is running, which step it is
+  on, and how long that step has left. Profiles are still started from the GMG app.
 - **Local and self-sufficient.** Discovered by UDP broadcast on your LAN (or direct IP
   across VLANs). No account to create; works when the internet doesn't.
 
@@ -35,7 +37,7 @@ is the Home Assistant integration.
 - **Full-width decoding:** the grill sends each temperature as two bytes; reading only
   one truncates the value and wraps every reading above 255 - a 350 °F pit reads as
   94 °F. Both bytes are read, verified against a real grill.
-- **Request coalescing:** the grill answers one client at a time, so the fourteen
+- **Request coalescing:** the grill answers one client at a time, so the seventeen
   entities never poll it separately - every update coalesces into one shared request
   per cycle.
 - **Strict parsing:** a status reply parses whole or not at all. A healthy reply is
@@ -97,7 +99,7 @@ is the Home Assistant integration.
 
 ## Entities
 
-14 for a grill with two probes, all served by one shared poller:
+17 for a grill with two probes, all served by one shared poller:
 
 | entity | type | what it holds |
 |---|---|---|
@@ -112,6 +114,17 @@ is the Home Assistant integration.
 | **Warning code** | `sensor` | the raw warning number the grill sent: 0 for none, 128 for low pellet. If **Warning** ever shows `unknown`, this is the number to report in an [issue](https://github.com/y3klab/gmg-ha/issues) |
 | **Probe 1 connection** / **Probe 2 connection** | `binary_sensor` | whether a probe is physically plugged in |
 | **Low pellet** | `binary_sensor` | on when the grill raises its low pellet alarm; the one to automate and notify on |
+| **Profile running** | `binary_sensor` | on while the grill runs a cook profile. The grill sends no "finished" signal, so automate on this going from on to off |
+| **Profile step** | `sensor` | the step the profile is on, counting from 1; `unknown` when no profile is running, and always on Prime firmware |
+| **Step time remaining** | `sensor` | seconds left on the current step, not the whole profile; `unknown` until the grill reaches the step's temperature and its timer starts |
+
+## Diagnostics
+
+To attach details to an [issue](https://github.com/y3klab/gmg-ha/issues): Settings →
+Devices & Services → Green Mountain Grills → ⋮ → **Download diagnostics**. The file holds
+the integration's settings, the latest decoded status, the firmware version, and the raw
+bytes of the grill's last status reply. The grill's IP address is redacted and its serial
+number is not included. Downloading it sends nothing to the grill.
 
 ## Credits
 
