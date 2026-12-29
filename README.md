@@ -28,7 +28,8 @@ is the Home Assistant integration.
   establishing its fire in real time - the whole sequence is documented in
   [The 0-1-2-3 startup cycle](docs/startup-cycle.md).
 - **Follow a cook profile.** See whether a GMG app profile is running, which step it is
-  on, and how long that step has left. Profiles are still started from the GMG app.
+  on, and how long that step has left, and get an event when the profile is no longer
+  running. Profiles are still started from the GMG app.
 - **Local and self-sufficient.** Discovered by UDP broadcast on your LAN (or direct IP
   across VLANs). No account to create; works when the internet doesn't.
 
@@ -37,7 +38,7 @@ is the Home Assistant integration.
 - **Full-width decoding:** the grill sends each temperature as two bytes; reading only
   one truncates the value and wraps every reading above 255 - a 350 °F pit reads as
   94 °F. Both bytes are read, verified against a real grill.
-- **Request coalescing:** the grill answers one client at a time, so the seventeen
+- **Request coalescing:** the grill answers one client at a time, so the eighteen
   entities never poll it separately - every update coalesces into one shared request
   per cycle.
 - **Strict parsing:** a status reply parses whole or not at all. A healthy reply is
@@ -100,7 +101,7 @@ is the Home Assistant integration.
 
 ## Entities
 
-17 for a grill with two probes, all served by one shared poller:
+18 for a grill with two probes, all served by one shared poller:
 
 | entity | type | what it holds |
 |---|---|---|
@@ -115,9 +116,35 @@ is the Home Assistant integration.
 | **Warning code** | `sensor` | the raw warning number the grill sent: 0 for none, 128 for low pellet. If **Warning** ever shows `unknown`, this is the number to report in an [issue](https://github.com/y3klab/gmg-ha/issues) |
 | **Probe 1 connection** / **Probe 2 connection** | `binary_sensor` | whether a probe is physically plugged in |
 | **Low pellet** | `binary_sensor` | on when the grill raises its low pellet alarm; the one to automate and notify on |
-| **Profile running** | `binary_sensor` | on while the grill runs a cook profile. The grill sends no "finished" signal, so automate on this going from on to off |
+| **Profile running** | `binary_sensor` | on while the grill runs a cook profile. To be alerted when it ends, use **Profile** below |
 | **Profile step** | `sensor` | the step the profile is on, counting from 1; `unknown` when no profile is running, and always on Prime firmware |
 | **Step time remaining** | `sensor` | seconds left on the current step, not the whole profile; `unknown` when no profile is running, and until the grill reaches the step's temperature and its timer starts |
+| **Profile** | `event` | fires `finished` when a cook profile is no longer running. See [Profile finished](#profile-finished) |
+
+### Profile finished
+
+The **Profile** event entity fires `finished` when the grill goes from running a cook
+profile to not running one. **It means only that the profile is no longer running.** The
+grill does not say why, so a profile that ran to completion looks the same as one stopped
+early or ended by turning the grill off.
+
+- The event carries `profile_id` (the grill's own number for the profile) and
+  `profile_step` (the last step seen running, counting from 1). Prime firmware sends
+  neither in a form this integration reads, so they are left out there.
+- It never fires when Home Assistant starts or because the grill missed a poll. If the
+  profile ends while the grill is not answering, the event fires on the next good reply.
+  A profile that ends while Home Assistant is stopped is not reported.
+
+The entity's state is the time it last fired. Home Assistant restores that time after a
+restart, so a state trigger should ignore changes to and from `unavailable`:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: event.green_mountain_grill_profile
+    not_from: unavailable
+    not_to: [unavailable, unknown]
+```
 
 ## Diagnostics
 

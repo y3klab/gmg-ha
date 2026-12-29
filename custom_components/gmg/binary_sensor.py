@@ -9,7 +9,8 @@ The grill's low pellet alarm is a problem binary sensor: the stable thing to
 automate or notify on, where the Warning sensor is the human detail.
 
 Profile Running is on while the grill works through a cook profile. The grill
-has no "finished" field: on to off is the end of the profile.
+has no "finished" field: on to off is the end of the profile, which the event
+entity in event.py reports.
 """
 from __future__ import annotations
 
