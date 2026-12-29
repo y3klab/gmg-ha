@@ -31,6 +31,9 @@
     },
     "command_failed": {
       "message": "The grill command {command} failed: {error}"
+    },
+    "change_not_confirmed": {
+      "message": "The grill did not respond, so the change could not be confirmed."
     }
   }
 }

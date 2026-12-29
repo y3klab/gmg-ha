@@ -79,8 +79,9 @@ class _GmgClimateBase(GmgEntity, ClimateEntity):
 
         A call that raises becomes a ``HomeAssistantError``, so the action
         fails visibly - in the UI and to an automation - instead of looking
-        like it worked. The refresh and any read-back are skipped, since they
-        would only report the same failure twice.
+        like it worked. So does a failed refresh: the library does not raise
+        when the grill never answers, so the status read that follows is what
+        shows the grill was there at all.
         """
         try:
             await self.hass.async_add_executor_job(func, *args)
@@ -93,7 +94,12 @@ class _GmgClimateBase(GmgEntity, ClimateEntity):
                     "error": str(err) or type(err).__name__,
                 },
             ) from err
-        await self.coordinator.async_request_refresh()
+        await self.coordinator.async_refresh()
+        if not self.coordinator.last_update_success:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="change_not_confirmed",
+            )
 
 
 class GmgGrill(_GmgClimateBase):
@@ -286,20 +292,7 @@ class GmgGrillProbe(_GmgClimateBase):
                 },
             )
 
-        before = self.coordinator.data
         await self._push(self._grill.set_temp_probe, int(wanted), self._number)
-
-        # The refresh request is debounced: inside its cooldown it is deferred
-        # and the status is unchanged, so there is nothing to read back yet.
-        # Comparing against that stale status would report a failure that may
-        # not have happened.
-        if self.coordinator.data is before:
-            _LOGGER.debug(
-                "Probe %d target %d sent; read-back deferred to the next poll",
-                self._number,
-                int(wanted),
-            )
-            return
 
         # The grill acknowledges nothing, so the read-back is the only
         # acknowledgement available.
