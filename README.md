@@ -61,8 +61,9 @@ is the Home Assistant integration.
   your network. On older GMG controllers, Server Mode stops the grill answering locally, so
   switch it to WiFi Mode in the **Green Mountain Grills** app. Some Prime 2.0 grills have
   been reported to work in Server Mode; if yours is found, there is no need to change it.
-  The trade-off: in WiFi Mode the GMG app reaches the grill only while your phone is on
-  your home Wi-Fi.
+  The **GMG Prime** app has no WiFi Mode; if a Prime grill isn't found, set it up with the
+  older **Green Mountain Grills** app. The trade-off: in WiFi Mode the GMG app reaches the
+  grill only while your phone is on your home Wi-Fi.
 - **Home Assistant 2026.5+.**
 - **UDP port 8080** allowed between Home Assistant and the grill - the port the grill
   listens on. Only a concern across VLANs or firewalls; on a typical home network with no
@@ -74,7 +75,7 @@ is the Home Assistant integration.
 
 1. **Check the grill's Wi-Fi mode.** On older GMG controllers, Server Mode stops the grill
    answering locally, so switch it to WiFi Mode first. Some Prime 2.0 grills work in Server
-   Mode - see [Requirements](#requirements).
+   Mode; if yours isn't found, see [Requirements](#requirements).
 2. **Install the integration** - pick **one** way:
    - **HACS** (custom repository): HACS → Integrations → ⋮ → Custom repositories → add
      `https://github.com/y3klab/gmg-ha` as an **Integration** → install → restart Home
@@ -90,7 +91,8 @@ is the Home Assistant integration.
 
 ## If the grill isn't found
 
-1. Check the grill is in **WiFi Mode, not Server Mode** - the most likely cause.
+1. Try **WiFi Mode instead of Server Mode** - the most likely cause on older controllers.
+   See [Requirements](#requirements) for how to switch, including on Prime grills.
 2. Close the GMG app on every phone - the grill answers one client at a time.
 3. Still nothing? Run [`tools/gmg-probe.py`](tools/gmg-probe.py) from a computer on the
    grill's network and paste its report into an

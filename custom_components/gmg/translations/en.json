@@ -13,7 +13,7 @@
       "single_instance_allowed": "Already configured. Only a single configuration is possible."
     },
     "error": {
-      "no_devices_found": "No Green Mountain Grill answered. Check that the grill is powered on and on the same subnet as Home Assistant, or enter its IP address. If it still isn't found, switch it from Server Mode to WiFi Mode in the GMG app."
+      "no_devices_found": "No Green Mountain Grill answered. Check that the grill is powered on and on the same subnet as Home Assistant, or enter its IP address. If it still isn't found, switch it from Server Mode to WiFi Mode in the Green Mountain Grills app (the GMG Prime app has no WiFi Mode)."
     }
   },
   "entity": {

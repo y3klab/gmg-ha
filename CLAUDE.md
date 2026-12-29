@@ -76,9 +76,11 @@ firmware string lives on the device (``sw_version``), not in an entity.
   controllers with the legacy Green Mountain Grills app it makes the grill silent on the LAN -
   reachable, but no UDP reply. On Prime 2.0 controllers in the GMG Prime app it is unsettled:
   one report needed WiFi Mode with a firmware change at the same time, another reports it
-  works in Server Mode. GMG documents that a grill losing the server falls back to WiFi Mode
-  itself, so the app saying Server Mode is not proof of the grill's state. Our own
-  1-per-3.7h grill fault also looks like silence, so a single timeout is not Server Mode.
+  works in Server Mode. The GMG Prime app offers only Server Mode or Bluetooth, so WiFi Mode
+  means the older Green Mountain Grills app. GMG documents that a grill losing the server
+  falls back to WiFi Mode itself, so the app saying Server Mode is not proof of the grill's
+  state. Our own 1-per-3.7h grill fault also looks like silence, so a single timeout is not
+  Server Mode.
 - **`/api/config` `state` does not prove a restart happened.** It can return `RUNNING`
   seconds into a restart that hasn't begun. Gate on a log line timestamped after the
   command.
