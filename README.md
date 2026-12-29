@@ -15,7 +15,8 @@ is the Home Assistant integration.
 - **Full climate control from Home Assistant.** The pit and both probes are climate
   entities - set the pit temperature and probe done-targets from any dashboard or
   automation. Every change is read back and verified, so the dial only ever shows a
-  target the grill actually accepted.
+  target the grill actually accepted. A change the grill refuses (it is off, or not yet
+  at 150 °F) or that fails comes back as an error, so an automation sees it too.
 - **The whole cook, on the record.** Temperatures, fire state, ignition progress,
   warnings, and power state land in the recorder every
   10 seconds while the grill is on - every cook becomes a chart in your Home Assistant
