@@ -122,7 +122,14 @@ class GmgGrill(_GmgClimateBase):
 
     @property
     def max_temp(self) -> float:
-        return self._grill.MAX_TEMP_F
+        """The grill's own ceiling, which depends on its type.
+
+        gmg-local decides it from the grill type in the last status: 550 on the
+        types GMG's own app allows it for, 500 on the rest and before the first
+        status. The rule stays in the library so the dial and the write check
+        can never disagree.
+        """
+        return self._grill.max_grill_temp
 
     # --- changing it -------------------------------------------------------
 

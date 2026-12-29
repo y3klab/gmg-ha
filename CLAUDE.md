@@ -60,8 +60,9 @@ firmware string lives on the device (``sw_version``), not in an entity.
 - **Probe writes are silently discarded while the grill is off.** Write 203, read back 0, no
   error. The integration refuses the write rather than showing a target the grill never
   took, and verifies the read-back afterwards.
-- **The spec plate rates 150-550 °F; this exposes 150-500.** Whether the ceiling is ours or
-  the grill's API is unverified. A limit the firmware enforces is not ours to raise.
+- **The grill ceiling is 550 °F on grill types 1 and 3, 500 °F on the rest.** That is GMG's
+  own legacy app's rule; a Jim Bowie (type 3) accepted and read back 550. The rule lives in
+  `gmg-local` (`Grill.max_grill_temp`), not here, and is 500 until a status has been read.
 - **`no usable status from grill ... after 5 tries` is a grill-side fault, ~1 per 3.7 h.**
   Diagnosed 2026-07-30, not caused by anything here. Onset is Poisson (no periodicity at any
   period 10 min - 24 h), so nothing scheduled is contending; and independent packet loss is
