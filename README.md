@@ -41,7 +41,8 @@ is the Home Assistant integration.
   entities never poll it separately - every update coalesces into one shared request
   per cycle.
 - **Strict parsing:** a status reply parses whole or not at all. A healthy reply is
-  52 bytes; anything shorter is retried, never parsed - so no field is ever invented.
+  52 bytes; one too short to hold the fields read from it is retried, never parsed -
+  so no field is ever invented.
 - **Read-back verification:** the grill's status is read again after every change, and a
   probe target is compared with what the grill reports. Pit temperature and power changes
   are not compared.
@@ -116,7 +117,7 @@ is the Home Assistant integration.
 | **Low pellet** | `binary_sensor` | on when the grill raises its low pellet alarm; the one to automate and notify on |
 | **Profile running** | `binary_sensor` | on while the grill runs a cook profile. The grill sends no "finished" signal, so automate on this going from on to off |
 | **Profile step** | `sensor` | the step the profile is on, counting from 1; `unknown` when no profile is running, and always on Prime firmware |
-| **Step time remaining** | `sensor` | seconds left on the current step, not the whole profile; `unknown` until the grill reaches the step's temperature and its timer starts |
+| **Step time remaining** | `sensor` | seconds left on the current step, not the whole profile; `unknown` when no profile is running, and until the grill reaches the step's temperature and its timer starts |
 
 ## Diagnostics
 
