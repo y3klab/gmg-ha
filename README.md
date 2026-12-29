@@ -59,8 +59,8 @@ is the Home Assistant integration.
   the protocol references credited below cover GMG's other Wi-Fi models.
 - **WiFi Mode, if the grill isn't found.** The integration talks to the grill directly on
   your network. On older GMG controllers, Server Mode stops the grill answering locally, so
-  switch it to WiFi Mode in the **Green Mountain Grills** app. Some Prime 2.0 grills have
-  been reported to work in Server Mode; if yours is found, there is no need to change it.
+  switch it to WiFi Mode in the **Green Mountain Grills** app. One Prime 2.0 owner
+  has reported it works in Server Mode; if yours is found, there is no need to change it.
   The **GMG Prime** app has no WiFi Mode; if a Prime grill isn't found, set it up with the
   older **Green Mountain Grills** app. The trade-off: in WiFi Mode the GMG app reaches the
   grill only while your phone is on your home Wi-Fi.
@@ -74,8 +74,8 @@ is the Home Assistant integration.
 ## Install
 
 1. **Check the grill's Wi-Fi mode.** On older GMG controllers, Server Mode stops the grill
-   answering locally, so switch it to WiFi Mode first. Some Prime 2.0 grills work in Server
-   Mode; if yours isn't found, see [Requirements](#requirements).
+   answering locally, so switch it to WiFi Mode first. One Prime 2.0 owner has reported it
+   works in Server Mode; if yours isn't found, see [Requirements](#requirements).
 2. **Install the integration** - pick **one** way:
    - **HACS** (custom repository): HACS → Integrations → ⋮ → Custom repositories → add
      `https://github.com/y3klab/gmg-ha` as an **Integration** → install → restart Home
