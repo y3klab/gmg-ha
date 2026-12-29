@@ -56,6 +56,9 @@
     },
     "profile_invalid": {
       "message": "The cook profile was not sent: {error}"
+    },
+    "profile_change_not_accepted": {
+      "message": "The grill answered, but its status does not show that {command} took effect. Check the grill before trying again."
     }
   },
   "services": {

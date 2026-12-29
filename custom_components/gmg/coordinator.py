@@ -15,8 +15,11 @@ import logging
 from datetime import timedelta
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from gmg_local import POLL_ACTIVE, poll_interval_for
+
+from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -53,3 +56,31 @@ class GmgCoordinator(DataUpdateCoordinator):
             self.update_interval = wanted
 
         return data
+
+    async def async_send_command(self, func, *args) -> None:
+        """Run a blocking grill command off the event loop, then refresh.
+
+        A call that raises becomes a ``HomeAssistantError``, so the action
+        fails visibly - in the UI and to an automation - instead of looking
+        like it worked. So does a failed refresh: the library does not raise
+        when the grill never answers, so the status read that follows is what
+        shows the grill was there at all. It does not show the grill took the
+        command; a caller that can read the result back checks ``data``.
+        """
+        try:
+            await self.hass.async_add_executor_job(func, *args)
+        except Exception as err:  # noqa: BLE001 - surface whatever the grill throws
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="command_failed",
+                translation_placeholders={
+                    "command": func.__name__,
+                    "error": str(err) or type(err).__name__,
+                },
+            ) from err
+        await self.async_refresh()
+        if not self.last_update_success:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="change_not_confirmed",
+            )

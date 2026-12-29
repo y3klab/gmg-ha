@@ -6,7 +6,7 @@ always means exactly one.
 
 The command goes through the grill's own coordinator, then that coordinator
 refreshes, as a setpoint change does: the grill acknowledges nothing, so the
-status read that follows is what shows it was there at all.
+status read that follows is what shows whether a profile is now running.
 """
 
 from __future__ import annotations
@@ -21,7 +21,12 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 
-from gmg_local import PROFILE_END_KEEP_WARM, PROFILE_END_TURN_OFF, ProfileStep
+from gmg_local import (
+    PROFILE_END_KEEP_WARM,
+    PROFILE_END_TURN_OFF,
+    ProfileStep,
+    validate_profile,
+)
 
 from .const import DOMAIN
 from .coordinator import GmgCoordinator
@@ -41,10 +46,10 @@ END_MODES = {
     "turn_off": PROFILE_END_TURN_OFF,
 }
 
-# The grill's own limits (temperatures, minutes, profile id) live in gmg-local,
-# which checks every profile before sending it. Only the shape is checked here,
-# so the two can never disagree about a number.
-MAX_STEPS = 6
+# The grill's own limits (temperatures, minutes, step count, profile id) live in
+# gmg-local, so the two can never disagree about a number. Only the shape is
+# checked here, plus a food temperature of 0: gmg-local lets that through, but
+# what a grill does with it is unknown.
 
 
 def _whole_number(value: Any) -> int:
@@ -79,7 +84,9 @@ STEP_SCHEMA = vol.All(
         {
             vol.Required(ATTR_GRILL_TEMP): _whole_number,
             vol.Optional(ATTR_MINUTES): _whole_number,
-            vol.Optional(ATTR_FOOD_TEMP): _whole_number,
+            vol.Optional(ATTR_FOOD_TEMP): vol.All(
+                _whole_number, vol.NotIn([0], msg="food_temp cannot be 0")
+            ),
         }
     ),
     _one_step_end,
@@ -88,13 +95,9 @@ STEP_SCHEMA = vol.All(
 START_PROFILE_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_DEVICE_ID): cv.string,
-        vol.Required(ATTR_STEPS): vol.All(
-            cv.ensure_list, vol.Length(min=1, max=MAX_STEPS), [STEP_SCHEMA]
-        ),
+        vol.Required(ATTR_STEPS): vol.All(cv.ensure_list, [STEP_SCHEMA]),
         vol.Optional(ATTR_END_MODE, default="keep_warm"): vol.In(END_MODES),
-        vol.Optional(ATTR_PROFILE_ID, default=0): vol.All(
-            _whole_number, vol.Range(min=0, max=99)
-        ),
+        vol.Optional(ATTR_PROFILE_ID, default=0): _whole_number,
     }
 )
 
@@ -131,61 +134,49 @@ def _coordinator_for(hass: HomeAssistant, device_id: str) -> GmgCoordinator:
     )
 
 
-async def _async_send(coordinator: GmgCoordinator, func, *args) -> None:
-    """Run a blocking grill command, then refresh and confirm the grill answered.
+def _check_profile_active(
+    coordinator: GmgCoordinator, command: str, expected: bool
+) -> None:
+    """Raise unless the refreshed status shows the command took effect."""
+    if coordinator.data.get("profileActive") is not expected:
+        raise HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="profile_change_not_accepted",
+            translation_placeholders={"command": command},
+        )
 
-    A profile gmg-local refuses (``ValueError``: a number out of bounds) is the
-    caller's to fix, so it is a validation error. Anything else - the grill is
-    not lit, or could not be reached - is a ``HomeAssistantError``.
-    """
+
+async def _async_start_profile(call: ServiceCall) -> None:
+    coordinator = _coordinator_for(call.hass, call.data[ATTR_DEVICE_ID])
+    profile = (
+        call.data[ATTR_PROFILE_ID],
+        [
+            ProfileStep(
+                grill_temp=step[ATTR_GRILL_TEMP],
+                minutes=step.get(ATTR_MINUTES),
+                food_temp=step.get(ATTR_FOOD_TEMP),
+            )
+            for step in call.data[ATTR_STEPS]
+        ],
+        END_MODES[call.data[ATTR_END_MODE]],
+    )
     try:
-        await coordinator.hass.async_add_executor_job(func, *args)
+        validate_profile(*profile)
     except ValueError as err:
         raise ServiceValidationError(
             translation_domain=DOMAIN,
             translation_key="profile_invalid",
             translation_placeholders={"error": str(err)},
         ) from err
-    except Exception as err:  # noqa: BLE001 - surface whatever the grill throws
-        raise HomeAssistantError(
-            translation_domain=DOMAIN,
-            translation_key="command_failed",
-            translation_placeholders={
-                "command": func.__name__,
-                "error": str(err) or type(err).__name__,
-            },
-        ) from err
 
-    await coordinator.async_refresh()
-    if not coordinator.last_update_success:
-        raise HomeAssistantError(
-            translation_domain=DOMAIN,
-            translation_key="change_not_confirmed",
-        )
-
-
-async def _async_start_profile(call: ServiceCall) -> None:
-    coordinator = _coordinator_for(call.hass, call.data[ATTR_DEVICE_ID])
-    steps = [
-        ProfileStep(
-            grill_temp=step[ATTR_GRILL_TEMP],
-            minutes=step.get(ATTR_MINUTES),
-            food_temp=step.get(ATTR_FOOD_TEMP),
-        )
-        for step in call.data[ATTR_STEPS]
-    ]
-    await _async_send(
-        coordinator,
-        coordinator.grill.start_profile,
-        call.data[ATTR_PROFILE_ID],
-        steps,
-        END_MODES[call.data[ATTR_END_MODE]],
-    )
+    await coordinator.async_send_command(coordinator.grill.start_profile, *profile)
+    _check_profile_active(coordinator, SERVICE_START_PROFILE, True)
 
 
 async def _async_stop_profile(call: ServiceCall) -> None:
     coordinator = _coordinator_for(call.hass, call.data[ATTR_DEVICE_ID])
-    await _async_send(coordinator, coordinator.grill.stop_profile)
+    await coordinator.async_send_command(coordinator.grill.stop_profile)
+    _check_profile_active(coordinator, SERVICE_STOP_PROFILE, False)
 
 
 @callback

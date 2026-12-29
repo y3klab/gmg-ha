@@ -193,9 +193,11 @@ actions:
       device_id: 0123456789abcdef0123456789abcdef
 ```
 
-After either action the integration reads the grill's status again, so **Profile
-running** shows the result within a moment. The action fails if that read gets no
-answer.
+After either action the integration reads the grill's status again, and **Profile
+running** shows the result. The action fails if that read gets no answer, or if it does
+not show a profile running after a start, or none running after a stop. Starting a profile
+while another is running cannot be checked this way, since the status shows a profile
+running either way; stop the first one before starting the next.
 
 ## Diagnostics
 
