@@ -159,7 +159,7 @@ it runs one started from the GMG app.
 | field | |
 |---|---|
 | `device_id` | the grill |
-| `steps` | 1 to 6 steps, run in order. Each has `grill_temp` (150-500 °F) and exactly one of `minutes` (0-1499) or `food_temp` (100-250 °F, ends the step when the food probe reaches it) |
+| `steps` | 1 to 6 steps, run in order. Each has `grill_temp` (150 °F up to the grill's ceiling: 550 on the grill types GMG's own app allows it for, 500 on the rest) and exactly one of `minutes` (0-1499) or `food_temp` (100-250 °F, ends the step when the food probe reaches it) |
 | `end_mode` | what the grill does after the last step: `keep_warm` (default) or `turn_off` |
 | `profile_id` | optional, 0-99, default 0: the number the grill reports the running profile under, shown as `profile_id` on the [Profile finished](#profile-finished) event |
 

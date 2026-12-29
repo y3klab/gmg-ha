@@ -20,7 +20,7 @@ start_profile:
               selector:
                 number:
                   min: 150
-                  max: 500
+                  max: 550
                   step: 5
                   unit_of_measurement: "°F"
                   mode: box

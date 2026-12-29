@@ -47,9 +47,11 @@ END_MODES = {
 }
 
 # The grill's own limits (temperatures, minutes, step count, profile id) live in
-# gmg-local, so the two can never disagree about a number. Only the shape is
-# checked here, plus a food temperature of 0: gmg-local lets that through, but
-# what a grill does with it is unknown.
+# gmg-local, so the two can never disagree about a number. That includes the
+# grill temperature ceiling, which depends on the grill type: the action's UI
+# offers up to 550 F, and gmg-local refuses a step above what the connected
+# grill allows. Only the shape is checked here, plus a food temperature of 0:
+# gmg-local lets that through, but what a grill does with it is unknown.
 
 
 def _whole_number(value: Any) -> int:
@@ -161,7 +163,9 @@ async def _async_start_profile(call: ServiceCall) -> None:
         END_MODES[call.data[ATTR_END_MODE]],
     )
     try:
-        validate_profile(*profile)
+        # The ceiling for this grill's type, from the status the coordinator
+        # last read. start_profile checks again against a fresh status.
+        validate_profile(*profile, max_grill_temp=coordinator.grill.max_grill_temp)
     except ValueError as err:
         raise ServiceValidationError(
             translation_domain=DOMAIN,
