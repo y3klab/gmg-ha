@@ -57,14 +57,12 @@ is the Home Assistant integration.
 - A **Green Mountain Grills Wi-Fi pellet grill** on your network - one per Home
   Assistant, as the integration is single-instance. Developed against a Jim Bowie model;
   the protocol references credited below cover GMG's other Wi-Fi models.
-- **The grill in WiFi Mode, not Server Mode.** **Required.** This integration talks to the
-  grill directly on your network. In Server Mode the grill routes everything through GMG's
-  cloud instead and stops answering locally - it shows up on your network but never replies,
-  so the integration cannot find or reach it. Switch it in the GMG app's Wi-Fi settings.
-  The newer **GMG Prime** app offers only Server Mode or a Bluetooth "Local Mode"; to get
-  WiFi Mode, set the grill up with the older **Green Mountain Grills** app (a Trek PRIME 2.0
-  owner reports this works). The trade-off: in WiFi Mode the GMG app reaches the grill only
-  while your phone is on your home Wi-Fi.
+- **WiFi Mode, if the grill isn't found.** The integration talks to the grill directly on
+  your network. On older GMG controllers, Server Mode stops the grill answering locally, so
+  switch it to WiFi Mode in the **Green Mountain Grills** app. Some Prime 2.0 grills have
+  been reported to work in Server Mode; if yours is found, there is no need to change it.
+  The trade-off: in WiFi Mode the GMG app reaches the grill only while your phone is on
+  your home Wi-Fi.
 - **Home Assistant 2026.5+.**
 - **UDP port 8080** allowed between Home Assistant and the grill - the port the grill
   listens on. Only a concern across VLANs or firewalls; on a typical home network with no
@@ -74,9 +72,9 @@ is the Home Assistant integration.
 
 ## Install
 
-1. **Put the grill in WiFi Mode, not Server Mode**, in the GMG app's Wi-Fi settings. Skip this
-   and the integration will not find the grill. GMG Prime app users: see
-   [Requirements](#requirements).
+1. **Check the grill's Wi-Fi mode.** On older GMG controllers, Server Mode stops the grill
+   answering locally, so switch it to WiFi Mode first. Some Prime 2.0 grills work in Server
+   Mode - see [Requirements](#requirements).
 2. **Install the integration** - pick **one** way:
    - **HACS** (custom repository): HACS → Integrations → ⋮ → Custom repositories → add
      `https://github.com/y3klab/gmg-ha` as an **Integration** → install → restart Home
