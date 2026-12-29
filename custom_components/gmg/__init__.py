@@ -12,6 +12,7 @@ from gmg_local import grills
 
 from .const import DOMAIN, PLATFORMS
 from .coordinator import GmgCoordinator
+from .services import async_setup_services
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -81,7 +82,12 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
     The legacy ``climate: - platform: gmg`` YAML is migrated to a config entry
     from the climate platform's ``async_setup_platform`` import.
+
+    The actions are registered here rather than per entry, so they exist - and
+    an automation calling one gets a clear error - even while no grill is set
+    up.
     """
+    async_setup_services(hass)
     return True
 
 

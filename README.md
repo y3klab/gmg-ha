@@ -27,9 +27,10 @@ is the Home Assistant integration.
 - **Watch ignition happen.** The fire state progress sensor tracks the grill
   establishing its fire in real time - the whole sequence is documented in
   [The 0-1-2-3 startup cycle](docs/startup-cycle.md).
-- **Follow a cook profile.** See whether a GMG app profile is running, which step it is
-  on, and how long that step has left, and get an event when the profile is no longer
-  running. Profiles are still started from the GMG app.
+- **Run a cook profile.** Start a multi-step cook profile from an automation or script and
+  stop it again, see whether a profile is running, which step it is on, and how long that
+  step has left, and get an event when the profile is no longer running. See
+  [Actions](#actions).
 - **Local and self-sufficient.** Discovered by UDP broadcast on your LAN (or direct IP
   across VLANs). No account to create; works when the internet doesn't.
 
@@ -144,6 +145,57 @@ triggers:
     not_from: unavailable
     not_to: [unavailable, unknown]
 ```
+
+## Actions
+
+Two actions start and stop a cook profile. Each takes the grill's device, which the
+automation editor offers as a picker; in YAML it is the device ID.
+
+### `gmg.start_profile`
+
+Sends a cook profile to the grill and starts it. The grill runs it from there, the same way
+it runs one started from the GMG app.
+
+| field | |
+|---|---|
+| `device_id` | the grill |
+| `steps` | 1 to 6 steps, run in order. Each has `grill_temp` (150-500 °F) and exactly one of `minutes` (0-1499) or `food_temp` (100-250 °F, ends the step when the food probe reaches it) |
+| `end_mode` | what the grill does after the last step: `keep_warm` (default) or `turn_off` |
+| `profile_id` | optional, 0-99, default 0: the number the grill reports the running profile under, shown as `profile_id` on the [Profile finished](#profile-finished) event |
+
+The grill must already be on. The action fails with an error, and nothing is sent, when
+the grill is off or fan-only, when a step is out of range, or when the grill cannot be
+reached.
+Profiles saved in the GMG app cannot be read from here, so the action carries the steps
+itself. Starting and stopping were tested on a Jim Bowie.
+
+```yaml
+actions:
+  - action: gmg.start_profile
+    data:
+      device_id: 0123456789abcdef0123456789abcdef  # your grill's device ID
+      end_mode: keep_warm
+      steps:
+        - grill_temp: 225
+          minutes: 180
+        - grill_temp: 250
+          food_temp: 203
+```
+
+### `gmg.stop_profile`
+
+Stops the profile the grill is running. The grill stays lit.
+
+```yaml
+actions:
+  - action: gmg.stop_profile
+    data:
+      device_id: 0123456789abcdef0123456789abcdef
+```
+
+After either action the integration reads the grill's status again, so **Profile
+running** shows the result within a moment. The action fails if that read gets no
+answer.
 
 ## Diagnostics
 
