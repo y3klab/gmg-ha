@@ -79,8 +79,12 @@ is the Home Assistant integration.
    answering locally, so switch it to WiFi Mode first. Prime 2.0 grills work in Server Mode, so
    leave yours as it is; if it isn't found, see [Requirements](#requirements).
 2. **Install the integration** - pick **one** way:
-   - **HACS:** search HACS for **Green Mountain Grills** → Download → restart Home
-     Assistant. Or open it in HACS directly:
+   - **Marketplace** (Home Assistant 2026.11+): Settings → Marketplace → search for
+     **Green Mountain Grills** → Install.
+   - **HACS** (Home Assistant 2026.10 and older): search HACS for **Green Mountain
+     Grills** → Download → restart Home Assistant.
+
+     Or open it directly in either one:
 
      [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=y3klab&repository=gmg-ha&category=integration)
    - **Manual:** copy `custom_components/gmg/` into your `config/custom_components/` and
