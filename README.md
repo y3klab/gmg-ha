@@ -1,10 +1,12 @@
 # Green Mountain Grills for Home Assistant
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz)
 [![validate](https://github.com/y3klab/gmg-ha/actions/workflows/validate.yml/badge.svg)](https://github.com/y3klab/gmg-ha/actions/workflows/validate.yml)
 
 Control and monitor a **Green Mountain Grills** Wi-Fi pellet grill from Home Assistant, over
 your own network. No cloud account, no vendor API, no internet needed after setup - just delicious data.
+
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=y3klab&repository=gmg-ha&category=integration)
 
 The code that talks to the grill over the network lives in
 [**gmg-local**](https://pypi.org/project/gmg-local/), a standalone library; this repository
@@ -77,14 +79,19 @@ is the Home Assistant integration.
    answering locally, so switch it to WiFi Mode first. Prime 2.0 grills work in Server Mode, so
    leave yours as it is; if it isn't found, see [Requirements](#requirements).
 2. **Install the integration** - pick **one** way:
-   - **HACS** (custom repository): HACS → Integrations → ⋮ → Custom repositories → add
-     `https://github.com/y3klab/gmg-ha` as an **Integration** → install → restart Home
-     Assistant.
+   - **Marketplace** (Home Assistant 2026.11+): Settings → Marketplace → search for
+     **Green Mountain Grills** → Install.
+   - **HACS** (Home Assistant 2026.10 and older): search HACS for **Green Mountain
+     Grills** → Download → restart Home Assistant.
+
+     Or open it directly in either one:
+
+     [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=y3klab&repository=gmg-ha&category=integration)
    - **Manual:** copy `custom_components/gmg/` into your `config/custom_components/` and
      restart.
 
-   Don't do both: Home Assistant loads the hand-placed copy instead of the HACS one, and
-   HACS updates stop taking effect.
+   Don't add a manual copy to a Marketplace or HACS install: Home Assistant loads the
+   hand-placed copy instead, and Marketplace or HACS updates stop taking effect.
 3. **Add it:** Settings → Devices & Services → Add Integration → **Green Mountain Grills**. It
    discovers by UDP broadcast; if the grill is on a different VLAN, supply its IP address and
    the integration will contact it directly.
