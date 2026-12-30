@@ -90,8 +90,8 @@ is the Home Assistant integration.
    - **Manual:** copy `custom_components/gmg/` into your `config/custom_components/` and
      restart.
 
-   Don't do both: Home Assistant loads the hand-placed copy instead of the HACS one, and
-   HACS updates stop taking effect.
+   Don't add a manual copy to a Marketplace or HACS install: Home Assistant loads the
+   hand-placed copy instead, and Marketplace or HACS updates stop taking effect.
 3. **Add it:** Settings → Devices & Services → Add Integration → **Green Mountain Grills**. It
    discovers by UDP broadcast; if the grill is on a different VLAN, supply its IP address and
    the integration will contact it directly.
